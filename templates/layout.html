@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="/static/styles.css" rel="stylesheet">
+    <title>Relay: {% block title %}{% endblock %}</title>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Relay</a>
+        <nav>
+            {% if session["user_id"] %}
+                <a href="/">My apps</a>
+                <a href="/apps/new">New app</a>
+                <a href="/logout">Log out</a>
+            {% else %}
+                {% if signups_open() %}<a href="/register">Register</a>{% endif %}
+                <a href="/login">Log in</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for message in get_flashed_messages() %}
+            <p class="flash">{{ message }}</p>
+        {% endfor %}
+        {% block main %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ app.name }}{% endblock %}
+
+{% block main %}
+    <div class="page-head">
+        <div>
+            <h1>{{ app.name }}</h1>
+            <p class="muted"><code>{{ app.slug }}</code></p>
+        </div>
+        <a class="button" href="{{ url_for('upload', slug=app.slug) }}">Upload a release</a>
+    </div>
+
+    {% for channel in channels %}
+        <section class="card">
+            <div class="card-head">
+                <h2>
+                    {{ channel.name }}
+                    {% if channel.paused %}<span class="badge paused">paused</span>{% endif %}
+                </h2>
+                <form action="{{ url_for('toggle_pause', slug=app.slug, name=channel.name) }}" method="post">
+                    <button class="secondary" type="submit">{{ "Resume" if channel.paused else "Pause" }}</button>
+                </form>
+            </div>
+            {% if channel.paused %}
+                <p class="muted small">Paused: apps on this channel are told there is no update until you resume it.</p>
+            {% endif %}
+
+            {% set channel_releases = history[channel.id] %}
+            {% if channel_releases %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Published</th>
+                            <th>Message</th>
+                            <th>Runtime</th>
+                            <th>Platforms</th>
+                            <th title="Manifest requests that were answered with this release">Checks</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for release in channel_releases %}
+                            <tr class="{{ 'live' if release.live_platforms }}">
+                                <td class="nowrap">{{ release.created_at | when }}</td>
+                                <td>
+                                    {{ release.message or "(no message)" }}
+                                    {% if release.rolled_back_from_at %}
+                                        <div class="muted small">Rollback: republished the release from {{ release.rolled_back_from_at | when }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ release.runtime_version }}</code></td>
+                                <td class="nowrap">
+                                    {% for platform in release.platforms %}
+                                        {% if platform in release.live_platforms %}
+                                            <span class="badge live">{{ platform }} &middot; live</span>
+                                        {% else %}
+                                            <span class="badge">{{ platform }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td>{{ release.checks }}</td>
+                                <td>
+                                    {% if release.live_platforms | length < release.platforms | length %}
+                                        <form action="{{ url_for('rollback', slug=app.slug, update_id=release.update_id) }}" method="post"
+                                              onsubmit="return confirm('Republish this release as the newest update on {{ channel.name }}?')">
+                                            <button class="secondary" type="submit">Roll back to this</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted">No releases yet.</p>
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    <section class="card">
+        <h2>Connect your app</h2>
+        <p>Relay works with any app that uses <code>expo-updates</code>: Expo projects and bare React Native projects.
+            Point the app at this update URL, then make a release build. <code>expo-updates</code> doesn't check for updates in development.</p>
+        <pre>{{ manifest_url }}</pre>
+
+        <details open>
+            <summary>Expo project: <code>app.json</code></summary>
+            <pre>{{ setup.app_json }}</pre>
+        </details>
+
+        <details>
+            <summary>Bare React Native project: <code>Expo.plist</code> and <code>AndroidManifest.xml</code></summary>
+            <p>First add Expo modules and <code>expo-updates</code> to the project, following
+                <a href="https://docs.expo.dev/bare/installing-updates/">Expo's guide for existing React Native apps</a>:</p>
+            <pre>npx install-expo-modules@latest
+npx expo install expo-updates
+npx pod-install</pre>
+            <p>iOS: save this as <code>ios/&lt;YourApp&gt;/Supporting/Expo.plist</code> and add it to the app target in Xcode.</p>
+            <pre>{{ setup.expo_plist }}</pre>
+            <p>Android: add these inside <code>&lt;application&gt;</code> in <code>android/app/src/main/AndroidManifest.xml</code>&hellip;</p>
+            <pre>{{ setup.android_manifest }}</pre>
+            <p>&hellip;and this to <code>android/app/src/main/res/values/strings.xml</code>.</p>
+            <pre>{{ setup.android_strings }}</pre>
+            <p class="muted small">The runtime version must be the same in both files and in every release you upload for this build.</p>
+        </details>
+
+        <p class="muted small">Phones must reach the update URL over HTTPS. Change the channel name to point a build at another channel.</p>
+    </section>
+
+    <section class="card">
+        <h2>Upload from CI</h2>
+        {% if new_key %}
+            <p class="flash">Copy this key now. Relay stores only its hash, so it can't show it again.</p>
+            <pre>{{ new_key }}</pre>
+            <p>From the app's folder, <code>scripts/relay-publish.sh</code> (in the Relay repository) runs <code>npx expo export</code>, zips the result and uploads it:</p>
+<pre>RELAY_URL={{ server_url }} RELAY_KEY={{ new_key }} \
+  ./relay-publish.sh --channel production --runtime-version 1.0.0 --message "What changed"</pre>
+            <p>Or upload a zip you made yourself:</p>
+<pre>curl -H "Authorization: Bearer {{ new_key }}" \
+     -F file=@dist.zip -F channel=production \
+     -F runtime_version=1.0.0 -F message="What changed" \
+     {{ upload_url }}</pre>
+        {% elif app.api_key_hash %}
+            <p>This app has an upload key. Making a new one replaces it, and the old key stops working.</p>
+        {% else %}
+            <p>Make an upload key to publish releases from a script or CI job.</p>
+        {% endif %}
+        <form action="{{ url_for('new_api_key', slug=app.slug) }}" method="post">
+            <button class="secondary" type="submit">{{ "Replace upload key" if app.api_key_hash else "Make upload key" }}</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Add a channel</h2>
+        <form action="{{ url_for('add_channel', slug=app.slug) }}" method="post" class="inline">
+            <input name="name" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="40" placeholder="beta" required>
+            <button class="secondary" type="submit">Add</button>
+        </form>
+    </section>
+{% endblock %}

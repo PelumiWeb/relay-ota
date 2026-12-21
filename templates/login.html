@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block main %}
+    <section class="card narrow">
+        <h1>Log in</h1>
+        <form action="/login" method="post" class="stack">
+            <label>Username <input autocomplete="username" autofocus name="username" required></label>
+            <label>Password <input autocomplete="current-password" name="password" type="password" required></label>
+            <button type="submit">Log in</button>
+        </form>
+        {% if signups_open() %}<p class="muted">No account? <a href="/register">Register</a></p>{% endif %}
+    </section>
+{% endblock %}
