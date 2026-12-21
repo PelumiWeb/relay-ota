@@ -1,0 +1,16 @@
+services:
+  relay:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # The https:// address phones use to reach Relay, if it differs from what the proxy sends.
+      RELAY_PUBLIC_URL: ${RELAY_PUBLIC_URL:-}
+      # Set to 1 to let anyone register. By default only the first account can.
+      RELAY_OPEN_SIGNUPS: ${RELAY_OPEN_SIGNUPS:-}
+    volumes:
+      - relay-data:/data
+    restart: unless-stopped
+
+volumes:
+  relay-data:

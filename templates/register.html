@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block main %}
+    <section class="card narrow">
+        <h1>Register</h1>
+        <form action="/register" method="post" class="stack">
+            <label>Username <input autocomplete="username" autofocus name="username" required></label>
+            <label>Password <input autocomplete="new-password" minlength="8" name="password" type="password" required></label>
+            <label>Password again <input autocomplete="new-password" name="confirmation" type="password" required></label>
+            <button type="submit">Register</button>
+        </form>
+    </section>
+{% endblock %}

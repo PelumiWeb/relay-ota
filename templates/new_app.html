@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}New app{% endblock %}
+
+{% block main %}
+    <section class="card narrow">
+        <h1>New app</h1>
+        <form action="/apps/new" method="post" class="stack">
+            <label>Name <input autofocus name="name" placeholder="My App" required></label>
+            <label>Slug <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="40" placeholder="my-app"></label>
+            <p class="muted small">The slug goes in your app's update URL. Leave it empty to make one from the name.
+                The <code>production</code> and <code>staging</code> channels are created for you.</p>
+            <button type="submit">Create app</button>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block title %}Upload a release{% endblock %}
+
+{% block main %}
+    <p class="muted"><a href="{{ url_for('show_app', slug=app.slug) }}">&larr; {{ app.name }}</a></p>
+    <section class="card narrow">
+        <h1>Upload a release</h1>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form action="{{ url_for('upload', slug=app.slug) }}" method="post" enctype="multipart/form-data" class="stack">
+            <label>Export zip <input accept=".zip,application/zip" name="file" type="file" required></label>
+            <label>Channel
+                <select name="channel">
+                    {% for channel in channels %}
+                        <option {% if form.get("channel") == channel.name %}selected{% endif %}>{{ channel.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Runtime version
+                <input name="runtime_version" placeholder="1.0.0" required value="{{ form.get('runtime_version', '') }}">
+            </label>
+            <label>Release message
+                <textarea maxlength="500" name="message" rows="2" placeholder="What changed?">{{ form.get("message", "") }}</textarea>
+            </label>
+            <button type="submit">Publish</button>
+        </form>
+    </section>
+    <section class="card narrow">
+        <h2>Making the zip</h2>
+        <p>In your app's folder (an Expo project, or a bare React Native project with <code>expo-updates</code>):</p>
+<pre>rm -rf dist dist.zip
+npx expo export --platform ios --platform android
+npx expo config --type public --json &gt; dist/expoConfig.json   # optional
+cd dist &amp;&amp; zip -r ../dist.zip . &amp;&amp; cd ..</pre>
+        <p class="muted small">The runtime version must match the one the installed build was made with
+            (<code>runtimeVersion</code> in <code>app.json</code>, or <code>Expo.plist</code> and <code>strings.xml</code> in a bare project),
+            or phones never see this release. <code>expoConfig.json</code> lets <code>Constants.expoConfig</code> work inside the update.
+            Uploads are limited to {{ config["MAX_CONTENT_LENGTH"] // (1024 * 1024) }} MB.</p>
+    </section>
+{% endblock %}

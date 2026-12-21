@@ -1,0 +1,242 @@
+:root {
+    --ink: #1c1f24;
+    --muted: #5f6670;
+    --line: #e2e5e9;
+    --surface: #ffffff;
+    --page: #f5f6f8;
+    --accent: #2457c5;
+    --live: #1d7a46;
+    --live-bg: #e6f4ec;
+    --warn: #9a5b00;
+    --warn-bg: #fdf1dc;
+    --error: #b42318;
+    --error-bg: #fdecea;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+a {
+    color: var(--accent);
+}
+
+code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+pre {
+    background: #f0f2f5;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+}
+
+h1 {
+    font-size: 1.6rem;
+    margin: 0 0 0.25rem;
+}
+
+h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+}
+
+.topbar {
+    align-items: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+}
+
+.topbar nav a {
+    margin-left: 1.25rem;
+    text-decoration: none;
+}
+
+.brand {
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main {
+    margin: 0 auto;
+    max-width: 1000px;
+    padding: 1.5rem;
+}
+
+.page-head, .card-head {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.narrow {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 520px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.code {
+    color: var(--muted);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.flash {
+    background: var(--live-bg);
+    border-radius: 6px;
+    color: var(--live);
+    padding: 0.6rem 0.9rem;
+}
+
+.error {
+    background: var(--error-bg);
+    border-radius: 6px;
+    color: var(--error);
+    padding: 0.6rem 0.9rem;
+}
+
+table {
+    background: var(--surface);
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.55rem 0.5rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+tr.live td:first-child {
+    box-shadow: inset 3px 0 0 var(--live);
+}
+
+.badge {
+    background: #eef0f3;
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 0.8rem;
+    margin: 0 0.25rem 0.25rem 0;
+    padding: 0.1rem 0.55rem;
+}
+
+.badge.live {
+    background: var(--live-bg);
+    color: var(--live);
+    font-weight: 600;
+}
+
+.badge.paused {
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: 0.75rem;
+    vertical-align: middle;
+}
+
+form.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+form.stack label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    gap: 0.3rem;
+}
+
+form.inline {
+    display: flex;
+    gap: 0.5rem;
+}
+
+input, select, textarea {
+    border: 1px solid #c9ced6;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 400;
+    padding: 0.45rem 0.6rem;
+}
+
+button, .button {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+button.secondary {
+    background: var(--surface);
+    color: var(--accent);
+}
+
+button:hover, .button:hover {
+    filter: brightness(0.95);
+}
+
+details {
+    margin: 0.75rem 0;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+details > :not(summary) {
+    margin-left: 1rem;
+}

@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}My apps{% endblock %}
+
+{% block main %}
+    <div class="page-head">
+        <h1>My apps</h1>
+        <a class="button" href="/apps/new">New app</a>
+    </div>
+    {% if apps %}
+        <table>
+            <thead>
+                <tr><th>App</th><th>Slug</th><th>Releases</th><th>Last release</th></tr>
+            </thead>
+            <tbody>
+                {% for app in apps %}
+                    <tr>
+                        <td><a href="{{ url_for('show_app', slug=app.slug) }}">{{ app.name }}</a></td>
+                        <td><code>{{ app.slug }}</code></td>
+                        <td>{{ app.releases }}</td>
+                        <td>{{ app.last_release | when or "never" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <section class="card">
+            <p>No apps yet. <a href="/apps/new">Create one</a> to get an update URL for your app.</p>
+        </section>
+    {% endif %}
+{% endblock %}

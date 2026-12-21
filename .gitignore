@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Relay's data: the database, uploaded files and the generated secret key
+relay.db
+relay.db-*
+storage/
+data/
+.secret_key
+
+.env
+*.zip
+.DS_Store
